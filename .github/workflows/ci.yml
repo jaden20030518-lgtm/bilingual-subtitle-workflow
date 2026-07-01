@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate skill structure
+        run: python3 scripts/validate_repo.py
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests
+      - name: Inspect bilingual demo
+        run: python3 scripts/subtitle_qc.py inspect examples/caa_bilingual.srt
+      - name: Check bilingual demo
+        run: python3 scripts/subtitle_qc.py qc examples/caa_bilingual.srt
+      - name: Compare demo tracks
+        run: python3 scripts/subtitle_qc.py compare examples/caa_zh.srt examples/caa_en.srt
+      - name: Smoke test style output
+        run: python3 scripts/subtitle_qc.py style
