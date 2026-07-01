@@ -1,8 +1,17 @@
 # Bilingual Subtitle Workflow
 
+[![CI](https://github.com/jaden20030518-lgtm/bilingual-subtitle-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/jaden20030518-lgtm/bilingual-subtitle-workflow/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](scripts/subtitle_qc.py)
+
 This repo packages a real bilingual subtitle delivery process into a small, testable workflow system.
 
 It is built from an actual production-style subtitle loop: rough transcript or ASR in, delivery-ready subtitle output out, with explicit intake, polish, review, and validation in between.
+
+Subtitle delivery workflow for:
+- bilingual `SRT` / `ASS`
+- producer-reviewer subtitle QA
+- deterministic `inspect / qc / compare / style` checks
 
 What this project demonstrates:
 - turning a messy human workflow into a reusable engineering workflow
