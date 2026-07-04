@@ -19,6 +19,8 @@ This repo packages a real bilingual subtitle delivery process into a small, test
 - ✅ **Modern Python Package**: Clean architecture with type hints, modular design
 - ✅ **CI/CD Ready**: GitHub Actions integration with automated testing
 
+> 📸 **[See CLI Output Examples](docs/cli-output-examples.md)** - View colorized terminal output screenshots
+
 It is built from an actual production-style subtitle loop: rough transcript or ASR in, delivery-ready subtitle output out, with explicit intake, polish, review, and validation in between.
 
 Subtitle delivery workflow for:
