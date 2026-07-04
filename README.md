@@ -2,9 +2,22 @@
 
 [![CI](https://github.com/jaden20030518-lgtm/bilingual-subtitle-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/jaden20030518-lgtm/bilingual-subtitle-workflow/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](scripts/subtitle_qc.py)
+[![Python](https://img.shields.io/badge/python-3.9%2B-3776AB.svg)](https://www.python.org/)
 
-This repo packages a real bilingual subtitle delivery process into a small, testable workflow system.
+**Professional bilingual subtitle quality assurance tool with production-ready workflow automation.**
+
+This repo packages a real bilingual subtitle delivery process into a small, testable workflow system with a modern Python CLI tool.
+
+## Features
+
+- ✅ **Rich Terminal Output**: Colorized validation reports with beautiful tables
+- ✅ **Configurable Quality Checks**: Customize character limits, timing tolerance, and layout preferences
+- ✅ **Multi-Format Support**: SRT and ASS subtitle formats
+- ✅ **Producer-Reviewer Workflow**: Separate generation from acceptance review
+- ✅ **Deterministic Validation**: Character limits, timing overlap, bilingual alignment, capitalization
+- ✅ **Language-Aware Analysis**: Chinese/English script detection with configurable thresholds
+- ✅ **Modern Python Package**: Clean architecture with type hints, modular design
+- ✅ **CI/CD Ready**: GitHub Actions integration with automated testing
 
 It is built from an actual production-style subtitle loop: rough transcript or ASR in, delivery-ready subtitle output out, with explicit intake, polish, review, and validation in between.
 
@@ -75,30 +88,159 @@ Core quality risks covered by the workflow:
 - example SRT files for demo and regression use
 - CI and repo validation for structural and behavioral checks
 
+## Installation
+
+### Via pip (recommended)
+
+```bash
+pip install -e .
+```
+
+After installation, use the `subtitle-qc` command directly:
+
+```bash
+subtitle-qc --help
+```
+
+### Development mode
+
+For development without installation:
+
+```bash
+python3 subtitle-qc.py --help
+```
+
 ## Repository Layout
 
-- `SKILL.md` - root skill entry point
-- `AGENTS.md` - repo-wide operating rules
-- `agents/openai.yaml` - UI metadata
-- `.agents/skills/` - repo-local orchestrator and specialist roles
-- `docs/harness/subtitle-delivery/team-spec.md` - durable workflow contract
-- `scripts/subtitle_qc.py` - deterministic intake, QC, compare, and style helper
-- `scripts/validate_repo.py` - structure validator used by CI
-- `references/` - compact workflow, review, and ASS rules
-- `examples/` - small synthetic SRT samples for demos
-- `tests/` - unit tests for the QC helper
+```
+bilingual-subtitle-workflow/
+├── src/subtitle_qc/          # Main Python package
+│   ├── cli.py                # Command-line interface
+│   ├── core.py               # Validation logic
+│   ├── formats.py            # SRT/ASS parsers
+│   ├── config.py             # Configuration management
+│   └── output.py             # Rich terminal output
+├── .agents/skills/           # Agent workflow orchestration
+├── scripts/                  # Legacy scripts and validators
+├── tests/                    # Unit tests
+├── examples/                 # Sample subtitle files
+├── references/               # Workflow documentation
+├── pyproject.toml           # Modern Python packaging
+└── CONTRIBUTING.md          # Development guide
+```
 
 ## Quick Demo
 
 ```bash
+# Validate repository structure
 python3 scripts/validate_repo.py
-python3 -m unittest discover -s tests
-python3 scripts/subtitle_qc.py inspect examples/caa_bilingual.srt
-python3 scripts/subtitle_qc.py inspect examples/caa_en.srt
-python3 scripts/subtitle_qc.py qc examples/caa_bilingual.srt
-python3 scripts/subtitle_qc.py compare examples/caa_zh.srt examples/caa_en.srt
-python3 scripts/subtitle_qc.py style
+
+# Run tests
+pytest tests/
+
+# Inspect subtitle file structure
+subtitle-qc inspect examples/caa_bilingual.srt
+
+# Check quality of bilingual subtitles
+subtitle-qc qc examples/caa_bilingual.srt
+
+# Compare Chinese and English tracks for timing alignment
+subtitle-qc compare examples/caa_zh.srt examples/caa_en.srt
+
+# Get recommended ASS styling defaults
+subtitle-qc style --width 1920 --height 1080
 ```
+
+## Configuration
+
+Create a `.subtitle_qc.yml` file in your project root or `~/.subtitle_qc.yml` in your home directory:
+
+```yaml
+# Character limits per line
+max_english_chars: 42
+max_chinese_chars: 18
+
+# Timing tolerance in milliseconds
+tolerance_ms: 120
+
+# Expected subtitle layout
+# Options: auto, single, bilingual-zh-en, bilingual-en-zh
+layout: auto
+
+# Output preferences
+verbose: false
+color: true
+```
+
+Configuration precedence (highest to lowest):
+1. Command-line arguments (e.g., `--max-english-chars 50`)
+2. Project config (`.subtitle_qc.yml` in current directory)
+3. User config (`~/.subtitle_qc.yml` in home directory)
+4. Built-in defaults
+
+See `.subtitle_qc.example.yml` for a complete example.
+
+## CLI Usage
+
+### Inspect Command
+
+Analyze subtitle file structure and content distribution:
+
+```bash
+subtitle-qc inspect examples/caa_bilingual.srt
+subtitle-qc inspect examples/caa_bilingual.srt --json  # JSON output
+```
+
+Output includes:
+- Cue count and duration
+- Line pattern distribution (1-line, 2-line, 3+ lines)
+- Music cue count
+- Bilingual layout detection
+- Maximum character lengths by language
+- Script distribution statistics
+
+### QC Command
+
+Validate subtitle quality with configurable checks:
+
+```bash
+subtitle-qc qc examples/caa_bilingual.srt
+subtitle-qc qc file.srt --max-english-chars 50 --layout bilingual-zh-en
+subtitle-qc qc file.srt --tolerance-ms 200
+```
+
+Validates:
+- Character limits per line (language-aware)
+- Timing overlaps between cues
+- Bilingual layout consistency
+- Capitalization after punctuation
+- Empty cues
+
+### Compare Command
+
+Verify timing alignment between separate language tracks:
+
+```bash
+subtitle-qc compare chinese.srt english.srt
+subtitle-qc compare chinese.srt english.srt --tolerance-ms 150
+```
+
+Checks:
+- Cue count parity
+- Start/end time drift
+- Empty content on either side
+
+### Style Command
+
+Get recommended ASS styling parameters:
+
+```bash
+subtitle-qc style
+subtitle-qc style --width 1920 --height 1080 --layout bilingual-zh-en
+subtitle-qc style --width 1080 --height 1920  # Vertical video
+```
+
+Outputs frame-size-aware recommendations for fonts, sizes, colors, and margins.
 
 What the demo shows:
 - `inspect`: what kind of subtitle file you are dealing with

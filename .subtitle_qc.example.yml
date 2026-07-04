@@ -1,0 +1,18 @@
+# Subtitle QC Configuration File
+# Place in project root (.subtitle_qc.yml) or home directory (~/.subtitle_qc.yml)
+
+# Character limits per line
+max_english_chars: 42
+max_chinese_chars: 18
+
+# Timing tolerance in milliseconds
+# Cues closer than this are not considered overlapping
+tolerance_ms: 120
+
+# Expected subtitle layout
+# Options: auto, single, bilingual-zh-en, bilingual-en-zh
+layout: auto
+
+# Output preferences
+verbose: false
+color: true

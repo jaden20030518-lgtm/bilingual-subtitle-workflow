@@ -1,15 +1,16 @@
 from __future__ import annotations
 
+import sys
 import tempfile
 import unittest
 from pathlib import Path
-import sys
 
+# Add src to path for testing
+SRC_DIR = Path(__file__).resolve().parents[1] / "src"
+sys.path.insert(0, str(SRC_DIR))
 
-SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
-sys.path.insert(0, str(SCRIPT_DIR))
-
-from subtitle_qc import compare_tracks, inspect_cues, load_cues, qc_cues  # type: ignore  # noqa: E402
+from subtitle_qc.core import compare_tracks, inspect_cues, qc_cues
+from subtitle_qc.formats import load_cues
 
 
 class SubtitleQcTests(unittest.TestCase):
