@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
+
+if TYPE_CHECKING:
+    from .reading_speed import ReadingSpeedReport
 
 console = Console()
 
@@ -129,3 +132,95 @@ def print_success(message: str) -> None:
 def print_info(message: str) -> None:
     """Print informational message."""
     console.print(f"[cyan]ℹ[/cyan] {message}")
+
+
+def print_reading_speed_report(
+    path: Path, report: ReadingSpeedReport, *, json_output: bool = False
+) -> None:
+    """
+    Print reading speed analysis report with color-coded severity.
+
+    Shows overall statistics, CPS distribution, and detailed issues.
+    """
+    if json_output:
+        from .reading_speed import reading_speed_report_to_dict
+
+        data = {"file": path.name, **reading_speed_report_to_dict(report)}
+        console.print_json(json.dumps(data, ensure_ascii=False, indent=2))
+        return
+
+    # Summary statistics table
+    summary_table = Table(
+        title=f"Reading Speed Analysis: {path.name}", show_header=True, header_style="bold cyan"
+    )
+    summary_table.add_column("Metric", style="cyan", no_wrap=True)
+    summary_table.add_column("Value", style="white")
+
+    summary_table.add_row("Total cues", str(report.total_cues))
+    summary_table.add_row("Duration", f"{report.total_duration_ms / 1000:.1f}s")
+    summary_table.add_row("Average CPS", f"{report.average_cps:.2f}")
+    summary_table.add_row("CPS range", f"{report.min_cps:.2f} - {report.max_cps:.2f}")
+
+    if report.english_avg_cps > 0:
+        summary_table.add_row("English avg CPS", f"{report.english_avg_cps:.2f}")
+    if report.chinese_avg_cps > 0:
+        summary_table.add_row("Chinese avg CPS", f"{report.chinese_avg_cps:.2f}")
+
+    console.print(summary_table)
+    console.print()
+
+    # Severity breakdown
+    total_issues = report.fast_count + report.too_fast_count + report.too_slow_count
+    if total_issues == 0:
+        console.print(
+            f"[green]✓[/green] All {report.ok_count} cues have comfortable reading speeds!"
+        )
+        return
+
+    severity_table = Table(title="Issues by Severity", show_header=True, header_style="bold yellow")
+    severity_table.add_column("Severity", style="cyan")
+    severity_table.add_column("Count", style="white")
+    severity_table.add_column("Description", style="dim")
+
+    severity_table.add_row(
+        "[green]OK[/green]", str(report.ok_count), "Comfortable reading speed"
+    )
+    if report.fast_count > 0:
+        severity_table.add_row(
+            "[yellow]Fast[/yellow]", str(report.fast_count), "Slightly fast but readable"
+        )
+    if report.too_fast_count > 0:
+        severity_table.add_row(
+            "[red]Too Fast[/red]", str(report.too_fast_count), "Difficult to read in time"
+        )
+    if report.too_slow_count > 0:
+        severity_table.add_row(
+            "[blue]Too Slow[/blue]", str(report.too_slow_count), "Displayed too long"
+        )
+
+    console.print(severity_table)
+    console.print()
+
+    # Detailed issues
+    if report.issues:
+        console.print(f"[bold yellow]⚠ {len(report.issues)} Issue(s) Found:[/bold yellow]\n")
+
+        for issue in report.issues:
+            # Color code by severity
+            if issue.severity == "too_fast":
+                severity_icon = "[red]✗[/red]"
+                severity_color = "red"
+            elif issue.severity == "fast":
+                severity_icon = "[yellow]⚠[/yellow]"
+                severity_color = "yellow"
+            else:  # too_slow
+                severity_icon = "[blue]ℹ[/blue]"
+                severity_color = "blue"
+
+            console.print(
+                f"{severity_icon} [bold]Cue {issue.cue_index}[/bold] "
+                f"({issue.language}): "
+                f"[{severity_color}]{issue.cps:.2f} CPS[/{severity_color}] "
+                f"({issue.char_count} chars in {issue.duration_ms}ms)"
+            )
+            console.print(f"  [dim]{issue.recommendation}[/dim]\n")

@@ -10,7 +10,13 @@ from . import __version__
 from .config import Config
 from .core import compare_tracks, inspect_cues, qc_cues
 from .formats import load_cues
-from .output import print_inspection_report, print_report, print_style_defaults
+from .output import (
+    print_inspection_report,
+    print_reading_speed_report,
+    print_report,
+    print_style_defaults,
+)
+from .reading_speed import analyze_reading_speed
 
 
 def parse_args() -> argparse.Namespace:
@@ -84,6 +90,15 @@ def parse_args() -> argparse.Namespace:
         help="Bilingual layout style (default: bilingual-zh-en)",
     )
 
+    # Speed command
+    speed = sub.add_parser(
+        "speed", help="Analyze reading speed (characters per second) for subtitles."
+    )
+    speed.add_argument("file", help="Path to .srt or .ass file")
+    speed.add_argument(
+        "--json", action="store_true", dest="json_output", help="Output as JSON"
+    )
+
     return parser.parse_args()
 
 
@@ -137,6 +152,11 @@ def main() -> None:
 
     elif args.command == "style":
         print_style_defaults(args.width, args.height, args.layout)
+
+    elif args.command == "speed":
+        cues = load_cues(Path(args.file))
+        report = analyze_reading_speed(cues)
+        print_reading_speed_report(Path(args.file), report, json_output=args.json_output)
 
 
 if __name__ == "__main__":
